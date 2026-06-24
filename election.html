@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSIT 3-G Officer Elections</title>
+<style>
+  :root{
+    --navy:#1B2A4A;
+    --navy-light:#2B3D63;
+    --cream:#FAF6EE;
+    --cream-dim:#F1EADA;
+    --gold:#C9952C;
+    --gold-light:#E8C778;
+    --green:#2E5E45;
+    --green-light:#E4EEE7;
+    --red:#B33A3A;
+    --red-light:#F6E4E2;
+    --ink:#26241F;
+    --ink-soft:#6B6657;
+    --line:#DCD3BC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Georgia, 'Times New Roman', serif;
+    background:var(--cream);
+    color:var(--ink);
+  }
+  .sans{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;}
+  .mono{font-family:'Courier New', monospace;}
+
+  #app{max-width:880px;margin:0 auto;padding:0 16px 60px;}
+
+  header.top{
+    text-align:center;
+    padding:36px 16px 22px;
+    position:relative;
+  }
+  .seal{
+    width:64px;height:64px;border-radius:50%;
+    border:3px solid var(--navy);
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 14px;
+    background:var(--cream);
+    position:relative;
+  }
+  .seal::before{
+    content:'';
+    position:absolute;inset:6px;
+    border:1px dashed var(--gold);
+    border-radius:50%;
+  }
+  .seal-star{color:var(--navy);font-size:24px;line-height:1;font-weight:bold;}
+  h1.title{
+    font-size:28px;margin:0 0 6px;letter-spacing:0.3px;color:var(--navy);
+  }
+  p.subtitle{
+    margin:0;color:var(--ink-soft);font-size:13.5px;letter-spacing:1.3px;text-transform:uppercase;
+    font-family:-apple-system, sans-serif;
+  }
+
+  nav.tabs{
+    display:flex;justify-content:center;gap:8px;margin:24px 0 0;
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    font-family:-apple-system, sans-serif;
+    background:none;border:none;cursor:pointer;
+    padding:10px 18px;font-size:14px;font-weight:600;letter-spacing:0.3px;
+    color:var(--ink-soft);
+    border-bottom:3px solid transparent;
+    margin-bottom:-1px;
+  }
+  nav.tabs button.active{color:var(--navy);border-bottom-color:var(--gold);}
+  nav.tabs button:disabled{opacity:0.35;cursor:not-allowed;}
+
+  section.view{display:none;animation:fade 0.25s ease;}
+  section.view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:20px;margin-bottom:18px;
+  }
+  .muted{color:var(--ink-soft);font-family:-apple-system, sans-serif;}
+  .btn{
+    font-family:-apple-system, sans-serif;
+    border:1px solid var(--navy);background:var(--navy);color:#fff;
+    padding:10px 18px;border-radius:7px;font-size:14px;font-weight:600;cursor:pointer;
+  }
+  .btn:hover{background:var(--navy-light);}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn.outline{background:transparent;color:var(--navy);}
+  .btn.outline:hover{background:var(--cream-dim);}
+  .btn.danger{background:var(--red);border-color:var(--red);}
+  .btn.danger:hover{background:#962f2f;}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy);}
+  .btn.gold:hover{background:var(--gold-light);}
+  .btn.small{padding:6px 12px;font-size:12.5px;}
+  input[type=text], input[type=password], input[type=number], input[type=date], textarea, select{
+    font-family:-apple-system, sans-serif;
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;
+    font-size:14px;background:#fff;color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:60px;}
+  label.field-label{
+    font-family:-apple-system, sans-serif;font-size:12.5px;font-weight:600;
+    color:var(--ink-soft);display:block;margin:0 0 5px;text-transform:uppercase;letter-spacing:0.4px;
+  }
+  .field{margin-bottom:14px;}
+  .field-hint{font-family:-apple-system, sans-serif;font-size:11.5px;color:var(--ink-soft);margin:5px 0 0;}
+  .row{display:flex;gap:12px;}
+  .row > .field{flex:1;}
+  .empty{
+    text-align:center;padding:50px 20px;color:var(--ink-soft);font-family:-apple-system, sans-serif;
+  }
+  .empty i{font-size:30px;display:block;margin-bottom:10px;opacity:0.5;}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:12px 22px;border-radius:8px;
+    font-family:-apple-system, sans-serif;font-size:14px;font-weight:600;
+    opacity:0;transition:all 0.3s ease;pointer-events:none;z-index:999;
+    box-shadow:0 6px 20px rgba(0,0,0,0.2);max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.error{background:var(--red);}
+  .toast.success{background:var(--green);}
+
+  /* ===== login ===== */
+  .login-wrap{max-width:380px;margin:34px auto;}
+  .login-wrap .card{padding:26px 24px;}
+  .login-wrap h2{margin:0 0 4px;color:var(--navy);font-size:19px;}
+  .login-wrap p.lead{font-size:13.5px;margin:0 0 18px;}
+  .session-bar{
+    font-family:-apple-system, sans-serif;font-size:13px;color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .session-bar strong{color:var(--navy);}
+
+  /* ===== voter view ===== */
+  .position-block{margin-bottom:34px;}
+  .position-head{
+    display:flex;align-items:baseline;gap:10px;margin-bottom:14px;
+    border-bottom:2px solid var(--navy);padding-bottom:8px;
+  }
+  .position-head h2{
+    font-size:19px;margin:0;color:var(--navy);
+  }
+  .position-head .count{
+    font-family:-apple-system, sans-serif;font-size:12.5px;color:var(--ink-soft);
+    margin-left:auto;text-align:right;
+  }
+  .candidate-grid{
+    display:grid;grid-template-columns:repeat(auto-fit, minmax(220px,1fr));gap:16px;
+  }
+  .candidate-card{
+    border:1px solid var(--line);border-radius:10px;background:#fff;
+    overflow:hidden;display:flex;flex-direction:column;position:relative;
+    transition:border-color 0.2s;
+  }
+  .candidate-card.selected{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-light);}
+  .candidate-photo-wrap{
+    width:100%;aspect-ratio:1/1;background:var(--cream-dim);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .candidate-photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .candidate-photo-wrap .ph-icon{font-size:42px;color:var(--ink-soft);opacity:0.35;}
+  .candidate-info{padding:14px 14px 16px;flex:1;display:flex;flex-direction:column;}
+  .candidate-name{font-size:17px;font-weight:bold;margin:0 0 3px;color:var(--navy);}
+  .candidate-platform{
+    font-family:-apple-system, sans-serif;font-size:13px;color:var(--ink-soft);
+    margin:0 0 12px;line-height:1.45;flex:1;
+  }
+  .vote-btn{
+    font-family:-apple-system, sans-serif;width:100%;padding:9px;border-radius:6px;
+    border:1.5px solid var(--navy);background:transparent;color:var(--navy);
+    font-size:13.5px;font-weight:700;letter-spacing:0.3px;cursor:pointer;
+    text-transform:uppercase;
+  }
+  .vote-btn:hover{background:var(--navy);color:#fff;}
+  .vote-btn.picked{background:var(--green);border-color:var(--green);color:#fff;}
+  .stamp{
+    position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;
+    border:2.5px solid var(--green);color:var(--green);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:bold;transform:rotate(-12deg) scale(0);
+    background:rgba(255,255,255,0.92);
+    transition:transform 0.4s cubic-bezier(.34,1.6,.64,1);
+    font-family:-apple-system, sans-serif;
+    pointer-events:none;
+  }
+  .stamp.show{transform:rotate(-12deg) scale(1);}
+
+  .submit-bar{
+    position:sticky;bottom:14px;margin-top:10px;
+    display:flex;justify-content:center;
+  }
+  .submit-bar .btn{padding:13px 34px;font-size:15px;box-shadow:0 6px 18px rgba(27,42,74,0.25);}
+
+  .receipt{max-width:420px;margin:30px auto;text-align:center;}
+  .receipt .seal{width:84px;height:84px;border-color:var(--green);}
+  .receipt .seal-star{color:var(--green);}
+  .receipt h2{color:var(--navy);font-size:24px;margin:0 0 6px;}
+  .receipt-list{
+    text-align:left;font-family:-apple-system, sans-serif;font-size:14px;
+    background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-top:18px;
+  }
+  .receipt-list div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);}
+  .receipt-list div:last-child{border-bottom:none;}
+  .receipt-list span.pos{color:var(--ink-soft);}
+  .receipt-list span.cand{font-weight:bold;color:var(--navy);text-align:right;}
+
+  /* ===== admin ===== */
+  .pin-gate{max-width:320px;margin:50px auto;text-align:center;}
+  .pin-gate .card{text-align:left;}
+  .admin-bar{
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;
+  }
+  .admin-bar .left{font-family:-apple-system, sans-serif;font-size:13px;color:var(--ink-soft);}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:22px;}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:9px;padding:14px 16px;}
+  .stat-card .num{font-size:24px;font-weight:bold;color:var(--navy);font-family:-apple-system, sans-serif;}
+  .stat-card .lab{font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.3px;font-family:-apple-system, sans-serif;}
+
+  .admin-tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap;}
+  .admin-subtab{
+    font-family:-apple-system, sans-serif;font-size:13px;font-weight:600;padding:8px 14px;
+    border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink-soft);cursor:pointer;
+  }
+  .admin-subtab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+  .admin-position{border:1px solid var(--line);border-radius:10px;margin-bottom:16px;background:#fff;overflow:hidden;}
+  .admin-position-head{
+    display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--cream-dim);
+    border-bottom:1px solid var(--line);font-family:-apple-system, sans-serif;
+  }
+  .admin-position-head .name{font-weight:700;font-size:15px;color:var(--navy);flex:1;}
+  .admin-cand-list{padding:8px 16px 4px;}
+  .admin-cand-row{
+    display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--cream-dim);
+    font-family:-apple-system, sans-serif;
+  }
+  .admin-cand-row:last-child{border-bottom:none;}
+  .admin-cand-row img, .admin-cand-row .ph-fallback{
+    width:42px;height:42px;border-radius:8px;object-fit:cover;background:var(--cream-dim);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-size:16px;flex-shrink:0;
+  }
+  .admin-cand-row .name-bar{flex:1;min-width:0;}
+  .admin-cand-row .name-bar .n{font-weight:600;font-size:14px;}
+  .admin-cand-row .name-bar .v{font-size:12px;color:var(--ink-soft);}
+  .admin-cand-row .bar-track{height:5px;background:var(--cream-dim);border-radius:3px;margin-top:5px;overflow:hidden;}
+  .admin-cand-row .bar-fill{height:100%;background:var(--gold);border-radius:3px;}
+  .icon-btn{
+    border:none;background:none;cursor:pointer;color:var(--ink-soft);padding:5px;font-size:15px;
+  }
+  .icon-btn:hover{color:var(--navy);}
+  .icon-btn.del:hover{color:var(--red);}
+  .add-cand-row{padding:10px 16px 14px;}
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(27,42,74,0.5);display:flex;align-items:center;
+    justify-content:center;z-index:1000;padding:16px;
+  }
+  .modal{
+    background:#fff;border-radius:12px;padding:24px;max-width:440px;width:100%;
+    max-height:88vh;overflow-y:auto;
+  }
+  .modal h3{margin:0 0 16px;color:var(--navy);font-size:18px;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .photo-preview{
+    width:80px;height:80px;border-radius:9px;object-fit:cover;background:var(--cream-dim);
+    display:block;margin-bottom:8px;
+  }
+  .winner-tag{
+    background:var(--green-light);color:var(--green);font-size:11px;font-weight:700;
+    padding:2px 8px;border-radius:10px;margin-left:8px;text-transform:uppercase;letter-spacing:0.3px;
+  }
+  .roster-table{width:100%;border-collapse:collapse;font-family:-apple-system, sans-serif;font-size:13.5px;}
+  .roster-table th{
+    text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:0.3px;color:var(--ink-soft);
+    padding:8px 10px;border-bottom:1px solid var(--line);
+  }
+  .roster-table td{padding:9px 10px;border-bottom:1px solid var(--cream-dim);}
+  .roster-table tr:last-child td{border-bottom:none;}
+  footer.note{
+    text-align:center;margin-top:30px;color:var(--ink-soft);font-size:12px;font-family:-apple-system, sans-serif;
+    line-height:1.6;
+  }
+  @media (max-width:480px){
+    h1.title{font-size:22px;}
+    .candidate-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header class="top">
+    <div class="seal" id="sealTrigger" style="cursor:default;"><span class="seal-star">&#9733;</span></div>
+    <h1 class="title" id="electionTitle">BSIT 3-G Officer Elections</h1>
+    <p class="subtitle" id="electionYear">School year 2026-2027</p>
+    <nav class="tabs">
+      <button class="tab-btn active sans" data-view="vote">Vote</button>
+      <button class="tab-btn sans" data-view="results">Results</button>
+    </nav>
+  </header>
+
+  <section class="view active" id="view-vote"></section>
+  <section class="view" id="view-results"></section>
+  <section class="view" id="view-admin"></section>
+
+  <footer class="note" id="footerNote"></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ============================================================
+   FIREBASE SETUP — replace the values below with your own
+   Firebase project config (see SETUP-GUIDE.md for how to get this).
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+
+/* Election data is stored in a single Firestore collection "election",
+   one document per key (positions, candidates, votes, students, settings).
+   This mirrors the simple key-value model the app was built around. */
+async function sget(key){
+  try{
+    const snap = await getDoc(doc(db, "election", key));
+    if(!snap.exists()) return null;
+    const data = snap.data();
+    return data && typeof data.value === 'string' ? data.value : null;
+  }catch(e){
+    console.error('Firestore read failed for', key, e);
+    return null;
+  }
+}
+async function sset(key, value){
+  try{
+    await setDoc(doc(db, "election", key), { value, updatedAt: Date.now() });
+    return true;
+  }catch(e){
+    console.error('Firestore write failed for', key, e);
+    return false;
+  }
+}
+
+window.sget = sget;
+window.sset = sset;
+window.__electionReady = true;
+window.dispatchEvent(new Event('election-storage-ready'));
+</script>
+
+<script>
+/* Bridge to the Firebase-backed storage functions defined in the module
+   script above. We wait for them to be ready before using them. */
+function waitForStorageReady(){
+  return new Promise(resolve => {
+    if(window.__electionReady) return resolve();
+    window.addEventListener('election-storage-ready', () => resolve(), { once: true });
+  });
+}
+async function sget(key){ return window.sget(key); }
+async function sset(key, value){ return window.sset(key, value); }
+
+/* ============== data model ==============
+  positions: [{id, title, order}]
+  candidates: [{id, positionId, name, platform, photo}]
+  votes: [{voterKey, positionId, candidateId}]
+  students: [{schoolId, birthdate, fullName, createdAt}]  -- self-registered roster
+  settings: {title, year, pin, builtBy}
+============================================ */
+
+let positions = [];
+let candidates = [];
+let votes = [];
+let students = [];
+let settings = {
+  title: 'BSIT 3-G Officer Elections',
+  year: 'School year 2026-2027',
+  pin: '1234',
+  builtBy: ''
+};
+let adminUnlocked = sessionStorage.getItem('cv_adminUnlocked') === 'yes';
+let adminSubtab = 'positions';
+
+let currentVoter = null; // {schoolId, fullName}
+let myPicks = {};
+
+function uid(prefix){ return prefix + '_' + Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{ t.className = 'toast'; }, 2800);
+}
+
+const DEFAULT_POSITIONS = [
+  'President',
+  'Vice President',
+  'Secretary',
+  'Treasurer',
+  'Auditor',
+  'Public Information Officer (P.I.O.)',
+  'Business Manager',
+  'Sergeant-at-Arms',
+  'Year Level Representative'
+];
+
+async function loadAll(){
+  const [posRaw, candRaw, voteRaw, setRaw, studRaw] = await Promise.all([
+    sget('positions'),
+    sget('candidates'),
+    sget('votes'),
+    sget('settings'),
+    sget('students')
+  ]);
+  positions = posRaw ? JSON.parse(posRaw) : [];
+  candidates = candRaw ? JSON.parse(candRaw) : [];
+  votes = voteRaw ? JSON.parse(voteRaw) : [];
+  students = studRaw ? JSON.parse(studRaw) : [];
+  if(setRaw) settings = Object.assign(settings, JSON.parse(setRaw));
+
+  if(positions.length === 0){
+    positions = DEFAULT_POSITIONS.map((title, i) => ({ id: uid('pos'), title, order: i }));
+    await persistPositions();
+  }
+  if(candidates.length === 0){
+    await persistCandidates();
+  }
+}
+
+async function persistPositions(){ positions.sort((a,b)=>(a.order||0)-(b.order||0)); await sset('positions', JSON.stringify(positions)); }
+async function persistCandidates(){ await sset('candidates', JSON.stringify(candidates)); }
+async function persistVotes(){ await sset('votes', JSON.stringify(votes)); }
+async function persistSettings(){ await sset('settings', JSON.stringify(settings)); }
+async function persistStudents(){ await sset('students', JSON.stringify(students)); }
+
+/* ============== auth ============== */
+function normId(v){ return (v||'').trim().toUpperCase(); }
+function normDate(v){ return (v||'').trim(); }
+
+function getSavedSession(){
+  try{
+    const raw = localStorage.getItem('cv_session');
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function saveSession(sess){ localStorage.setItem('cv_session', JSON.stringify(sess)); }
+function clearSession(){ localStorage.removeItem('cv_session'); }
+
+function renderLoginView(){
+  const el = document.getElementById('view-vote');
+  el.innerHTML = `
+    <div class="login-wrap">
+      <div class="card">
+        <h2>Student log in</h2>
+        <p class="lead muted">Use your school ID number and birthdate to vote. First time logging in will register your account for this election.</p>
+        <div class="field">
+          <label class="field-label">School ID number</label>
+          <input type="text" id="loginIdInput" placeholder="e.g. 23-1234-567">
+        </div>
+        <div class="field">
+          <label class="field-label">Birthdate</label>
+          <input type="date" id="loginDobInput">
+        </div>
+        <button class="btn gold sans" id="loginSubmit" style="width:100%;">Log in</button>
+        <p class="field-hint" id="loginError" style="color:var(--red);display:none;"></p>
+      </div>
+    </div>
+  `;
+  document.getElementById('loginSubmit').onclick = handleLoginSubmit;
+  el.querySelectorAll('input').forEach(inp => inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter') handleLoginSubmit();
+  }));
+}
+
+async function handleLoginSubmit(){
+  const idVal = normId(document.getElementById('loginIdInput').value);
+  const dobVal = normDate(document.getElementById('loginDobInput').value);
+  const errEl = document.getElementById('loginError');
+  errEl.style.display = 'none';
+
+  if(!idVal || !dobVal){
+    errEl.textContent = 'Please enter both your school ID and birthdate.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  const freshRaw = await sget('students');
+  students = freshRaw ? JSON.parse(freshRaw) : students;
+
+  let student = students.find(s => s.schoolId === idVal);
+
+  if(student){
+    if(student.birthdate !== dobVal){
+      errEl.textContent = "That birthdate doesn't match the ID on record. Check both fields and try again.";
+      errEl.style.display = 'block';
+      return;
+    }
+  } else {
+    promptNewStudentName(idVal, dobVal);
+    return;
+  }
+
+  currentVoter = { schoolId: student.schoolId, fullName: student.fullName };
+  saveSession(currentVoter);
+  renderVoteView();
+}
+
+function promptNewStudentName(schoolId, birthdate){
+  const m = openModal(`
+    <h3>Welcome! Confirm your name</h3>
+    <p class="muted" style="font-size:13.5px;">We haven't seen this school ID before. Enter your full name to finish registering &mdash; this links your name to this ID for vote tracking.</p>
+    <div class="field">
+      <label class="field-label">Full name</label>
+      <input type="text" id="newStudentName" placeholder="e.g. Juan Dela Cruz">
+    </div>
+    <div class="modal-actions">
+      <button class="btn outline" id="cancelReg">Cancel</button>
+      <button class="btn gold" id="confirmReg">Register and continue</button>
+    </div>
+  `);
+  m.querySelector('#cancelReg').onclick = () => m.remove();
+  m.querySelector('#confirmReg').onclick = async () => {
+    const name = m.querySelector('#newStudentName').value.trim();
+    if(!name){ showToast('Please enter your name', 'error'); return; }
+
+    const freshRaw = await sget('students');
+    students = freshRaw ? JSON.parse(freshRaw) : students;
+    if(students.some(s => s.schoolId === schoolId)){
+      showToast('That ID was just registered by someone else. Please check your ID number.', 'error');
+      m.remove();
+      return;
+    }
+    const rec = { schoolId, birthdate, fullName: name, createdAt: Date.now() };
+    students.push(rec);
+    await persistStudents();
+    currentVoter = { schoolId, fullName: name };
+    saveSession(currentVoter);
+    m.remove();
+    renderVoteView();
+    showToast('Registered. Welcome, ' + name + '!', 'success');
+  };
+}
+
+function logout(){
+  currentVoter = null;
+  clearSession();
+  myPicks = {};
+  renderVoteView();
+}
+
+function hasVoted(positionId){
+  return votes.some(v => v.positionId === positionId && v.voterKey === voterKey());
+}
+function voterKey(){
+  return currentVoter ? currentVoter.schoolId : '';
+}
+
+/* ============== VOTE VIEW ============== */
+function renderVoteView(){
+  const session = currentVoter || getSavedSession();
+  if(!session){ renderLoginView(); return; }
+  currentVoter = session;
+
+  const el = document.getElementById('view-vote');
+
+  if(positions.length === 0){
+    el.innerHTML = `<div class="empty"><p class="sans">No positions have been set up yet.</p></div>`;
+    return;
+  }
+
+  const allVoted = positions.every(p => hasVoted(p.id));
+  if(allVoted){
+    renderReceipt(el);
+    return;
+  }
+
+  let html = `<div class="session-bar">
+    <span>Logged in as <strong>${escapeHtml(currentVoter.fullName)}</strong> &middot; ID ${escapeHtml(currentVoter.schoolId)}</span>
+    <a href="#" id="logoutLink" class="sans" style="color:var(--navy);">Log out</a>
+  </div>`;
+
+  positions.forEach(pos => {
+    const already = hasVoted(pos.id);
+    const cands = candidates.filter(c => c.positionId === pos.id);
+    html += `<div class="position-block">
+      <div class="position-head">
+        <h2>${escapeHtml(pos.title)}</h2>
+        <span class="count">${cands.length} candidate${cands.length===1?'':'s'}${already ? '<br>voted' : ''}</span>
+      </div>`;
+    if(cands.length === 0){
+      html += `<p class="muted" style="font-size:13.5px;">No candidates listed for this position yet.</p>`;
+    } else {
+      html += `<div class="candidate-grid">`;
+      cands.forEach(c => {
+        const picked = myPicks[pos.id] === c.id;
+        const lockedPick = already;
+        html += `
+          <div class="candidate-card ${picked?'selected':''}" data-cand="${c.id}" data-pos="${pos.id}">
+            <div class="candidate-photo-wrap">
+              ${c.photo ? `<img src="${c.photo}" alt="${escapeHtml(c.name)}">` : `<span class="ph-icon sans">&#9786;</span>`}
+            </div>
+            <div class="candidate-info">
+              <p class="candidate-name">${escapeHtml(c.name)}</p>
+              <p class="candidate-platform">${escapeHtml(c.platform || '')}</p>
+              <button class="vote-btn ${picked?'picked':''}" ${lockedPick?'disabled':''} data-action="pick">
+                ${already ? 'Voting closed' : (picked ? 'Selected' : 'Select')}
+              </button>
+            </div>
+            <div class="stamp sans">&#10003;</div>
+          </div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  const remaining = positions.filter(p => !hasVoted(p.id));
+  const readyToSubmit = remaining.every(p => myPicks[p.id]);
+  html += `<div class="submit-bar">
+    <button class="btn sans" id="submitBallot" ${readyToSubmit ? '' : 'disabled'}>
+      ${readyToSubmit ? 'Cast my ballot' : 'Select a candidate for each position'}
+    </button>
+  </div>`;
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('.candidate-card .vote-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('.candidate-card');
+      const posId = card.dataset.pos;
+      const candId = card.dataset.cand;
+      if(hasVoted(posId)) return;
+      myPicks[posId] = candId;
+      renderVoteView();
+    });
+  });
+
+  document.getElementById('logoutLink').addEventListener('click', (e) => { e.preventDefault(); logout(); });
+
+  const submitBtn = document.getElementById('submitBallot');
+  if(submitBtn) submitBtn.addEventListener('click', submitBallot);
+}
+
+async function submitBallot(){
+  const submitBtn = document.getElementById('submitBallot');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Submitting...';
+
+  const fresh = await sget('votes');
+  votes = fresh ? JSON.parse(fresh) : votes;
+
+  const vKey = voterKey();
+  positions.forEach(pos => {
+    if(hasVoted(pos.id)) return;
+    if(myPicks[pos.id]){
+      votes.push({ voterKey: vKey, voterName: currentVoter.fullName, positionId: pos.id, candidateId: myPicks[pos.id], ts: Date.now() });
+    }
+  });
+
+  await persistVotes();
+
+  document.querySelectorAll('.candidate-card.selected .stamp').forEach(s => s.classList.add('show'));
+  setTimeout(() => {
+    renderVoteView();
+    showToast('Ballot submitted. Thank you!', 'success');
+  }, 550);
+}
+
+function renderReceipt(el){
+  const myVotes = votes.filter(v => v.voterKey === voterKey());
+  let rows = '';
+  positions.forEach(pos => {
+    const v = myVotes.find(v => v.positionId === pos.id);
+    const cand = v ? candidates.find(c => c.id === v.candidateId) : null;
+    rows += `<div><span class="pos">${escapeHtml(pos.title)}</span><span class="cand">${cand ? escapeHtml(cand.name) : '&mdash;'}</span></div>`;
+  });
+  el.innerHTML = `
+    <div class="session-bar"><span></span><a href="#" id="logoutLink2" class="sans" style="color:var(--navy);">Log out</a></div>
+    <div class="receipt">
+      <div class="seal"><span class="seal-star">&#10003;</span></div>
+      <h2>Ballot recorded</h2>
+      <p class="muted" style="font-size:13.5px;">Thanks for voting, ${escapeHtml(currentVoter.fullName)}. Here's what you submitted.</p>
+      <div class="receipt-list">${rows}</div>
+      <p class="muted" style="font-size:12px;margin-top:16px;">Results update live under the Results tab.</p>
+    </div>
+  `;
+  document.getElementById('logoutLink2').addEventListener('click', (e) => { e.preventDefault(); logout(); });
+}
+
+/* ============== RESULTS VIEW ============== */
+function renderResultsView(){
+  const el = document.getElementById('view-results');
+  if(positions.length === 0){
+    el.innerHTML = `<div class="empty"><p class="sans">No positions yet.</p></div>`;
+    return;
+  }
+  let html = '';
+  const totalVotes = votes.length;
+  html += `<div class="stat-grid">
+    <div class="stat-card"><div class="num">${totalVotes}</div><div class="lab">Total votes cast</div></div>
+    <div class="stat-card"><div class="num">${positions.length}</div><div class="lab">Positions</div></div>
+    <div class="stat-card"><div class="num">${candidates.length}</div><div class="lab">Candidates</div></div>
+    <div class="stat-card"><div class="num">${students.length}</div><div class="lab">Registered voters</div></div>
+  </div>`;
+
+  positions.forEach(pos => {
+    const cands = candidates.filter(c => c.positionId === pos.id);
+    const posVotes = votes.filter(v => v.positionId === pos.id);
+    const maxVotes = Math.max(1, ...cands.map(c => posVotes.filter(v => v.candidateId === c.id).length));
+    const sorted = [...cands].sort((a,b) => {
+      const av = posVotes.filter(v=>v.candidateId===a.id).length;
+      const bv = posVotes.filter(v=>v.candidateId===b.id).length;
+      return bv - av;
+    });
+    html += `<div class="admin-position">
+      <div class="admin-position-head"><span class="name">${escapeHtml(pos.title)}</span><span class="muted" style="font-size:12.5px;">${posVotes.length} vote${posVotes.length===1?'':'s'}</span></div>
+      <div class="admin-cand-list">`;
+    if(sorted.length === 0){
+      html += `<p class="muted" style="font-size:13px;padding:10px 0;">No candidates.</p>`;
+    } else {
+      sorted.forEach((c, idx) => {
+        const cVotes = posVotes.filter(v => v.candidateId === c.id).length;
+        const pct = posVotes.length ? Math.round((cVotes/posVotes.length)*100) : 0;
+        const barPct = Math.round((cVotes/maxVotes)*100);
+        html += `<div class="admin-cand-row">
+          ${c.photo ? `<img src="${c.photo}" alt="">` : `<div class="ph-fallback sans">&#9786;</div>`}
+          <div class="name-bar">
+            <div class="n">${escapeHtml(c.name)}${idx===0 && cVotes>0 ? '<span class="winner-tag">Leading</span>' : ''}</div>
+            <div class="v">${cVotes} vote${cVotes===1?'':'s'} &middot; ${pct}%</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${barPct}%;"></div></div>
+          </div>
+        </div>`;
+      });
+    }
+    html += `</div></div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+/* ============== ADMIN VIEW ============== */
+function renderAdminView(){
+  const el = document.getElementById('view-admin');
+  if(!adminUnlocked){
+    el.innerHTML = `
+      <div class="pin-gate">
+        <div class="card">
+          <h2 style="margin-top:0;color:var(--navy);font-size:18px;">Admin access</h2>
+          <p class="muted" style="font-size:13px;">Enter the admin PIN to manage positions, candidates, and the voter roster.</p>
+          <div class="field">
+            <label class="field-label">PIN</label>
+            <input type="password" id="adminPinInput" placeholder="••••">
+          </div>
+          <button class="btn sans" id="adminPinSubmit" style="width:100%;">Unlock</button>
+          <p class="muted" style="font-size:11.5px;margin-top:10px;">Default PIN is 1234 unless you've changed it in Settings.</p>
+        </div>
+      </div>
+    `;
+    document.getElementById('adminPinSubmit').onclick = () => {
+      const v = document.getElementById('adminPinInput').value;
+      if(v === settings.pin){
+        adminUnlocked = true;
+        sessionStorage.setItem('cv_adminUnlocked', 'yes');
+        renderAdminView();
+      } else {
+        showToast('Incorrect PIN', 'error');
+      }
+    };
+    document.getElementById('adminPinInput').addEventListener('keydown', e=>{
+      if(e.key==='Enter') document.getElementById('adminPinSubmit').click();
+    });
+    return;
+  }
+
+  let html = `
+    <div class="admin-bar">
+      <div class="left sans">Signed in as election admin &middot; <a href="#" id="backToVoteLink" style="color:var(--navy);">back to ballot</a></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn outline small sans" id="adminSettingsBtn">Settings</button>
+        <button class="btn danger small sans" id="adminResetBtn">Reset all votes</button>
+        <button class="btn outline small sans" id="adminLockBtn">Lock</button>
+      </div>
+    </div>
+  `;
+
+  html += `<div class="stat-grid">
+    <div class="stat-card"><div class="num">${votes.length}</div><div class="lab">Total votes cast</div></div>
+    <div class="stat-card"><div class="num">${positions.length}</div><div class="lab">Positions</div></div>
+    <div class="stat-card"><div class="num">${candidates.length}</div><div class="lab">Candidates</div></div>
+    <div class="stat-card"><div class="num">${students.length}</div><div class="lab">Registered voters</div></div>
+  </div>`;
+
+  html += `<div class="admin-tabs">
+    <button class="admin-subtab sans ${adminSubtab==='positions'?'active':''}" data-sub="positions">Positions &amp; candidates</button>
+    <button class="admin-subtab sans ${adminSubtab==='roster'?'active':''}" data-sub="roster">Voter roster</button>
+  </div>`;
+
+  if(adminSubtab === 'positions'){
+    positions.forEach(pos => {
+      const cands = candidates.filter(c => c.positionId === pos.id);
+      const posVotes = votes.filter(v => v.positionId === pos.id);
+      html += `<div class="admin-position">
+        <div class="admin-position-head">
+          <span class="name">${escapeHtml(pos.title)}</span>
+          <span class="muted sans" style="font-size:12px;">${posVotes.length} vote${posVotes.length===1?'':'s'}</span>
+          <button class="icon-btn sans" data-action="rename-pos" data-pos="${pos.id}" title="Rename position">&#9998;</button>
+          <button class="icon-btn del sans" data-action="del-pos" data-pos="${pos.id}" title="Delete position">&#128465;</button>
+        </div>
+        <div class="admin-cand-list">`;
+      if(cands.length === 0){
+        html += `<p class="muted sans" style="font-size:13px;padding:8px 0;">No candidates yet for this position.</p>`;
+      }
+      cands.forEach(c => {
+        const cVotes = posVotes.filter(v => v.candidateId === c.id).length;
+        html += `<div class="admin-cand-row">
+          ${c.photo ? `<img src="${c.photo}" alt="">` : `<div class="ph-fallback sans">&#9786;</div>`}
+          <div class="name-bar">
+            <div class="n">${escapeHtml(c.name)}</div>
+            <div class="v">${escapeHtml(c.platform || 'No platform statement')} &middot; ${cVotes} vote${cVotes===1?'':'s'}</div>
+          </div>
+          <button class="icon-btn sans" data-action="edit-cand" data-cand="${c.id}" title="Edit candidate">&#9998;</button>
+          <button class="icon-btn del sans" data-action="del-cand" data-cand="${c.id}" title="Remove candidate">&#128465;</button>
+        </div>`;
+      });
+      html += `</div>
+        <div class="add-cand-row">
+          <button class="btn outline small sans" data-action="add-cand" data-pos="${pos.id}">+ Add candidate</button>
+        </div>
+      </div>`;
+    });
+    html += `<button class="btn gold sans" id="addPositionBtn" style="width:100%;margin-top:6px;">+ Add new position</button>`;
+  } else {
+    html += `<div class="card" style="padding:0;overflow:hidden;">
+      <div style="max-height:420px;overflow-y:auto;">
+        <table class="roster-table">
+          <thead><tr><th>Full name</th><th>School ID</th><th>Registered</th><th></th></tr></thead>
+          <tbody>`;
+    if(students.length === 0){
+      html += `<tr><td colspan="4" class="muted" style="padding:18px;text-align:center;">No students have logged in yet.</td></tr>`;
+    } else {
+      [...students].sort((a,b)=>a.fullName.localeCompare(b.fullName)).forEach(s => {
+        html += `<tr>
+          <td>${escapeHtml(s.fullName)}</td>
+          <td class="mono">${escapeHtml(s.schoolId)}</td>
+          <td>${new Date(s.createdAt).toLocaleDateString()}</td>
+          <td><button class="icon-btn del sans" data-action="del-student" data-id="${escapeAttr(s.schoolId)}" title="Remove from roster">&#128465;</button></td>
+        </tr>`;
+      });
+    }
+    html += `</tbody></table></div></div>
+    <p class="muted sans" style="font-size:12px;margin-top:10px;">Removing a student from the roster lets that school ID register again on next login. It does not delete votes already cast.</p>`;
+  }
+
+  el.innerHTML = html;
+  wireAdminActions(el);
+}
+
+function wireAdminActions(el){
+  document.getElementById('adminLockBtn').onclick = () => {
+    adminUnlocked = false;
+    sessionStorage.removeItem('cv_adminUnlocked');
+    switchView('vote');
+  };
+  const backLink = document.getElementById('backToVoteLink');
+  if(backLink) backLink.addEventListener('click', (e) => { e.preventDefault(); switchView('vote'); });
+  document.getElementById('adminResetBtn').onclick = () => openConfirmResetModal();
+  document.getElementById('adminSettingsBtn').onclick = () => openSettingsModal();
+
+  el.querySelectorAll('.admin-subtab').forEach(b => b.onclick = () => { adminSubtab = b.dataset.sub; renderAdminView(); });
+
+  const addPosBtn = document.getElementById('addPositionBtn');
+  if(addPosBtn) addPosBtn.onclick = () => openPositionModal(null);
+
+  el.querySelectorAll('[data-action="rename-pos"]').forEach(b => b.onclick = () => openPositionModal(b.dataset.pos));
+  el.querySelectorAll('[data-action="del-pos"]').forEach(b => b.onclick = () => confirmDeletePosition(b.dataset.pos));
+  el.querySelectorAll('[data-action="add-cand"]').forEach(b => b.onclick = () => openCandidateModal(null, b.dataset.pos));
+  el.querySelectorAll('[data-action="edit-cand"]').forEach(b => b.onclick = () => openCandidateModal(b.dataset.cand, null));
+  el.querySelectorAll('[data-action="del-cand"]').forEach(b => b.onclick = () => confirmDeleteCandidate(b.dataset.cand));
+  el.querySelectorAll('[data-action="del-student"]').forEach(b => b.onclick = () => confirmRemoveStudent(b.dataset.id));
+}
+
+function openModal(innerHtml){
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-overlay sans';
+  wrap.innerHTML = `<div class="modal">${innerHtml}</div>`;
+  wrap.addEventListener('click', (e) => { if(e.target === wrap) wrap.remove(); });
+  document.body.appendChild(wrap);
+  return wrap;
+}
+
+function openPositionModal(posId){
+  const existing = posId ? positions.find(p => p.id === posId) : null;
+  const m = openModal(`
+    <h3>${existing ? 'Rename position' : 'Add new position'}</h3>
+    <div class="field">
+      <label class="field-label">Position title</label>
+      <input type="text" id="posTitleInput" value="${existing ? escapeAttr(existing.title) : ''}" placeholder="e.g. Secretary">
+    </div>
+    <div class="modal-actions">
+      <button class="btn outline" id="posCancel">Cancel</button>
+      <button class="btn" id="posSave">Save</button>
+    </div>
+  `);
+  m.querySelector('#posCancel').onclick = () => m.remove();
+  m.querySelector('#posSave').onclick = async () => {
+    const title = m.querySelector('#posTitleInput').value.trim();
+    if(!title){ showToast('Enter a title', 'error'); return; }
+    if(existing){
+      existing.title = title;
+    } else {
+      positions.push({ id: uid('pos'), title, order: positions.length });
+    }
+    await persistPositions();
+    m.remove();
+    renderAdminView();
+    showToast('Saved', 'success');
+  };
+}
+
+function confirmDeletePosition(posId){
+  const pos = positions.find(p => p.id === posId);
+  const m = openModal(`
+    <h3>Delete "${escapeHtml(pos.title)}"?</h3>
+    <p class="muted" style="font-size:13.5px;">This removes the position, its candidates, and all votes cast for it. This can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn outline" id="cancelDel">Cancel</button>
+      <button class="btn danger" id="confirmDel">Delete</button>
+    </div>
+  `);
+  m.querySelector('#cancelDel').onclick = () => m.remove();
+  m.querySelector('#confirmDel').onclick = async () => {
+    positions = positions.filter(p => p.id !== posId);
+    candidates = candidates.filter(c => c.positionId !== posId);
+    votes = votes.filter(v => v.positionId !== posId);
+    await Promise.all([persistPositions(), persistCandidates(), persistVotes()]);
+    m.remove();
+    renderAdminView();
+    showToast('Position deleted', 'success');
+  };
+}
+
+function openCandidateModal(candId, presetPosId){
+  const existing = candId ? candidates.find(c => c.id === candId) : null;
+  const posOptions = positions.map(p => `<option value="${p.id}" ${ (existing ? existing.positionId : presetPosId) === p.id ? 'selected' : ''}>${escapeHtml(p.title)}</option>`).join('');
+  const m = openModal(`
+    <h3>${existing ? 'Edit candidate' : 'Add candidate'}</h3>
+    <div class="field">
+      <label class="field-label">Position</label>
+      <select id="candPosSelect">${posOptions}</select>
+    </div>
+    <div class="field">
+      <label class="field-label">Full name</label>
+      <input type="text" id="candNameInput" value="${existing ? escapeAttr(existing.name) : ''}" placeholder="e.g. Maria Santos">
+    </div>
+    <div class="field">
+      <label class="field-label">Platform / slogan (optional)</label>
+      <textarea id="candPlatformInput">${existing ? escapeHtml(existing.platform || '') : ''}</textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Photo</label>
+      ${existing && existing.photo ? `<img class="photo-preview" id="photoPreview" src="${existing.photo}">` : `<img class="photo-preview" id="photoPreview" style="display:none;">`}
+      <input type="file" id="candPhotoFile" accept="image/*">
+      <p class="muted" style="font-size:11.5px;margin-top:4px;">Or paste an image URL below instead of uploading.</p>
+      <input type="text" id="candPhotoUrl" placeholder="https://..." style="margin-top:6px;" value="${existing && existing.photo && existing.photo.startsWith('http') ? escapeAttr(existing.photo) : ''}">
+    </div>
+    <div class="modal-actions">
+      <button class="btn outline" id="candCancel">Cancel</button>
+      <button class="btn" id="candSave">Save</button>
+    </div>
+  `);
+
+  let photoData = existing ? (existing.photo || '') : '';
+  const preview = m.querySelector('#photoPreview');
+
+  m.querySelector('#candPhotoFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      photoData = reader.result;
+      preview.src = photoData;
+      preview.style.display = 'block';
+      m.querySelector('#candPhotoUrl').value = '';
+    };
+    reader.readAsDataURL(file);
+  });
+  m.querySelector('#candPhotoUrl').addEventListener('input', (e) => {
+    const url = e.target.value.trim();
+    if(url){
+      photoData = url;
+      preview.src = url;
+      preview.style.display = 'block';
+    }
+  });
+
+  m.querySelector('#candCancel').onclick = () => m.remove();
+  m.querySelector('#candSave').onclick = async () => {
+    const name = m.querySelector('#candNameInput').value.trim();
+    const positionId = m.querySelector('#candPosSelect').value;
+    const platform = m.querySelector('#candPlatformInput').value.trim();
+    if(!name){ showToast('Enter a candidate name', 'error'); return; }
+    if(!positionId){ showToast('Add a position first', 'error'); return; }
+    if(existing){
+      existing.name = name;
+      existing.positionId = positionId;
+      existing.platform = platform;
+      existing.photo = photoData;
+    } else {
+      candidates.push({ id: uid('cand'), positionId, name, platform, photo: photoData });
+    }
+    await persistCandidates();
+    m.remove();
+    renderAdminView();
+    showToast('Saved', 'success');
+  };
+}
+
+function confirmDeleteCandidate(candId){
+  const cand = candidates.find(c => c.id === candId);
+  const m = openModal(`
+    <h3>Remove "${escapeHtml(cand.name)}"?</h3>
+    <p class="muted" style="font-size:13.5px;">Votes already cast for this candidate will also be removed.</p>
+    <div class="modal-actions">
+      <button class="btn outline" id="cancelDel">Cancel</button>
+      <button class="btn danger" id="confirmDel">Remove</button>
+    </div>
+  `);
+  m.querySelector('#cancelDel').onclick = () => m.remove();
+  m.querySelector('#confirmDel').onclick = async () => {
+    candidates = candidates.filter(c => c.id !== candId);
+    votes = votes.filter(v => v.candidateId !== candId);
+    await Promise.all([persistCandidates(), persistVotes()]);
+    m.remove();
+    renderAdminView();
+    showToast('Candidate removed', 'success');
+  };
+}
+
+function confirmRemoveStudent(schoolId){
+  const s = students.find(x => x.schoolId === schoolId);
+  const m = openModal(`
+    <h3>Remove "${escapeHtml(s ? s.fullName : schoolId)}" from roster?</h3>
+    <p class="muted" style="font-size:13.5px;">This frees up the ID to register again. Existing votes already cast under this ID stay recorded.</p>
+    <div class="modal-actions">
+      <button class="btn outline" id="cancelDel">Cancel</button>
+      <button class="btn danger" id="confirmDel">Remove</button>
+    </div>
+  `);
+  m.querySelector('#cancelDel').onclick = () => m.remove();
+  m.querySelector('#confirmDel').onclick = async () => {
+    students = students.filter(x => x.schoolId !== schoolId);
+    await persistStudents();
+    m.remove();
+    renderAdminView();
+    showToast('Removed from roster', 'success');
+  };
+}
+
+function openConfirmResetModal(){
+  const m = openModal(`
+    <h3>Reset all votes?</h3>
+    <p class="muted" style="font-size:13.5px;">This permanently clears every vote that's been cast so far. Positions, candidates, and the voter roster stay. This can't be undone.</p>
+    <div class="modal-actions">
+      <button class="btn outline" id="cancelReset">Cancel</button>
+      <button class="btn danger" id="confirmReset">Reset votes</button>
+    </div>
+  `);
+  m.querySelector('#cancelReset').onclick = () => m.remove();
+  m.querySelector('#confirmReset').onclick = async () => {
+    votes = [];
+    await persistVotes();
+    m.remove();
+    renderAdminView();
+    showToast('All votes reset', 'success');
+  };
+}
+
+function openSettingsModal(){
+  const m = openModal(`
+    <h3>Election settings</h3>
+    <div class="field">
+      <label class="field-label">Election title</label>
+      <input type="text" id="setTitle" value="${escapeAttr(settings.title)}">
+    </div>
+    <div class="field">
+      <label class="field-label">Subtitle (e.g. school year)</label>
+      <input type="text" id="setYear" value="${escapeAttr(settings.year)}">
+    </div>
+    <div class="field">
+      <label class="field-label">Admin PIN</label>
+      <input type="text" id="setPin" value="${escapeAttr(settings.pin)}">
+    </div>
+    <div class="field">
+      <label class="field-label">Built by (footer credit)</label>
+      <input type="text" id="setBuiltBy" value="${escapeAttr(settings.builtBy)}" placeholder="Your name">
+    </div>
+    <div class="modal-actions">
+      <button class="btn outline" id="setCancel">Cancel</button>
+      <button class="btn" id="setSave">Save</button>
+    </div>
+  `);
+  m.querySelector('#setCancel').onclick = () => m.remove();
+  m.querySelector('#setSave').onclick = async () => {
+    settings.title = m.querySelector('#setTitle').value.trim() || settings.title;
+    settings.year = m.querySelector('#setYear').value.trim();
+    settings.pin = m.querySelector('#setPin').value.trim() || settings.pin;
+    settings.builtBy = m.querySelector('#setBuiltBy').value.trim();
+    await persistSettings();
+    applySettingsToHeader();
+    m.remove();
+    showToast('Settings saved', 'success');
+  };
+}
+
+function applySettingsToHeader(){
+  document.getElementById('electionTitle').textContent = settings.title;
+  document.getElementById('electionYear').textContent = settings.year;
+  const f = document.getElementById('footerNote');
+  f.innerHTML = 'One account per student &middot; Each position can be voted once per student'
+    + (settings.builtBy ? `<br>Built by ${escapeHtml(settings.builtBy)} for BSIT 3-G` : '');
+}
+
+/* ============== utils ============== */
+function escapeHtml(str){
+  if(str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+/* ============== tab switching ============== */
+function switchView(view){
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-'+view));
+  if(view === 'vote') renderVoteView();
+  if(view === 'results') renderResultsView();
+  if(view === 'admin') renderAdminView();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+/* Hidden admin entry: tap the seal 5 times within 2.5s to reveal the Admin view.
+   Keeps the Admin tab out of the regular nav so classmates never see it. */
+let sealTapCount = 0;
+let sealTapTimer = null;
+document.getElementById('sealTrigger').addEventListener('click', () => {
+  sealTapCount++;
+  clearTimeout(sealTapTimer);
+  sealTapTimer = setTimeout(() => { sealTapCount = 0; }, 2500);
+  if(sealTapCount >= 5){
+    sealTapCount = 0;
+    switchView('admin');
+  }
+});
+
+/* Also allow typing "admin" anywhere on the page as a desktop-friendly trigger */
+let adminTypeBuffer = '';
+document.addEventListener('keydown', (e) => {
+  if(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  adminTypeBuffer = (adminTypeBuffer + e.key).slice(-5).toLowerCase();
+  if(adminTypeBuffer === 'admin'){
+    adminTypeBuffer = '';
+    switchView('admin');
+  }
+});
+
+/* ============== init ============== */
+(async function init(){
+  await waitForStorageReady();
+  await loadAll();
+  applySettingsToHeader();
+  renderVoteView();
+  renderResultsView();
+  renderAdminView();
+
+  setInterval(async () => {
+    const activeView = document.querySelector('.view.active').id;
+    const freshVotes = await sget('votes');
+    const freshCands = await sget('candidates');
+    const freshPos = await sget('positions');
+    if(freshVotes) votes = JSON.parse(freshVotes);
+    if(freshCands) candidates = JSON.parse(freshCands);
+    if(freshPos) positions = JSON.parse(freshPos);
+    if(activeView === 'view-results') renderResultsView();
+    if(activeView === 'view-vote' && currentVoter) renderVoteView();
+  }, 6000);
+})();
+</script>
+
+</body>
+</html>
